@@ -1,0 +1,14 @@
+10:05:22 **** Incremental Build of configuration Debug for project RS485_Proje ****
+make -j16 all 
+arm-none-eabi-gcc "../Core/Src/RS485.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F407xx -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/RS485.d" -MT"Core/Src/RS485.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/RS485.o"
+arm-none-eabi-gcc -o "RS485_Proje.elf" @"objects.list"   -mcpu=cortex-m4 -T"D:\workspace\.metadata\RS485_Proje\STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="RS485_Proje.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: RS485_Proje.elf
+ 
+arm-none-eabi-size  RS485_Proje.elf 
+arm-none-eabi-objdump -h -S RS485_Proje.elf  > "RS485_Proje.list"
+   text	   data	    bss	    dec	    hex	filename
+  10056	     12	   1644	  11712	   2dc0	RS485_Proje.elf
+Finished building: default.size.stdout
+ 
+Finished building: RS485_Proje.list
+ 

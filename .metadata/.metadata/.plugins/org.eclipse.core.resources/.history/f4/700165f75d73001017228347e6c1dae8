@@ -1,0 +1,83 @@
+/*
+ * RS485.c
+ *
+ *  Created on: Aug 6, 2025
+ *      Author: AlperKaan
+ */
+
+
+#include "RS485.h"
+
+static uint8_t rx_buffer[256];
+
+/*
+ * @author: Alper Kaan Güler
+ *
+ * @date: 06.08.2025
+ *
+ * @description: HAL_UART_Receive_IT() fonksiyonunun burda kullanılmasının sebebi şudur:
+ * 				RS485 initialize edildiğinde receiver açılır ve ilk byteını bekler.
+ * 				İlk byte gelir gelmez onu yakalamış olur böylelikle.
+ * */
+RS485_Status_t RS485_Init(void)
+{
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_ERROR;
+
+    // UART bufferlarını temizler
+    __HAL_UART_FLUSH_DRREGISTER(&RS485_UART);
+
+    // Error flag'leri temizler
+    __HAL_UART_CLEAR_OREFLAG(&huart2);
+    __HAL_UART_CLEAR_NEFLAG(&huart2);
+    __HAL_UART_CLEAR_FEFLAG(&huart2);
+    __HAL_UART_CLEAR_PEFLAG(&huart2);
+
+    HAL_UART_Receive_IT(&RS485_UART, rx_buffer, 1);
+
+    return RS485_OK;
+}
+
+/*
+ * @author: Alper Kaan Güler
+ *
+ * @date: 06.08.2025
+ *
+ * @description: 1 bytelık bir veri gönderip doğru RS485'in doğru bir şekilde
+ * 				çalışıp çalışmadığına bakılır.
+ * */
+
+RS485_Status_t RS485_SelfTest(void)
+{
+    uint8_t test_msg[] = {0x55};
+    if (HAL_UART_Transmit(&RS485_UART, test_msg, 1, 100) != HAL_OK)
+        return RS485_ERROR;
+    return RS485_OK;
+}
+
+RS485_Status_t RS485_Transmit(uint8_t *data, uint16_t size, uint32_t timeout)
+{
+    if (data == NULL || size == 0)
+        return RS485_ERROR;
+
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_BUSY;
+
+    HAL_StatusTypeDef hal_status = HAL_UART_Transmit(&RS485_UART, data, size, timeout);
+
+    switch (hal_status) {
+        case HAL_OK:
+            return RS485_OK;
+        case HAL_TIMEOUT:
+            return RS485_TIMEOUT;
+        default:
+            return RS485_ERROR;
+    }
+}
+
+
+
+
+
+
+

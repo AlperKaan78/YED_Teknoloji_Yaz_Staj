@@ -1,0 +1,4 @@
+../Core/Src/CAN_Control.c:23:14:CAN_Transmit	56	static
+../Core/Src/CAN_Control.c:74:14:CAN_TransmitExtended	64	static
+../Core/Src/CAN_Control.c:113:14:CAN_TransmitMessage	56	static
+../Core/Src/CAN_Control.c:159:6:CAN_Init_Custom	48	static

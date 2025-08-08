@@ -1,0 +1,21 @@
+/*
+ * RS485.c
+ *
+ *  Created on: Aug 6, 2025
+ *      Author: AlperKaan
+ */
+
+
+#include "RS485.h"
+
+
+RS485_Status_t RS485_Init(void)
+{
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_ERROR;
+
+    // Sadece flag'leri temizle
+    __HAL_UART_CLEAR_OREFLAG(&RS485_UART);
+
+    return RS485_OK;
+}

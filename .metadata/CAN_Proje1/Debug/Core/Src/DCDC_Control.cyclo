@@ -1,0 +1,4 @@
+../Core/Src/DCDC_Control.c:13:6:DCDC_Init	1
+../Core/Src/DCDC_Control.c:18:6:DCDC_Loop	2
+../Core/Src/DCDC_Control.c:25:6:DCDC_CAN_TransmiteLoop	2
+../Core/Src/DCDC_Control.c:73:6:DCDC_CAN_Receive	14

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;CAN_Proje1/Core/Src/DCDC_Updated_Control&apos; to &apos;DCDC_Updated_Control.c&apos;" description="Rename resource &apos;DCDC_Updated_Control&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="Core/Src/DCDC_Updated_Control" name="DCDC_Updated_Control.c" stamp="1754315814538" updateReferences="true"/>
+</session>

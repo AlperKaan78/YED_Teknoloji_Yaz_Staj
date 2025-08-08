@@ -1,0 +1,17 @@
+/*
+ * RS485.h
+ *
+ *  Created on: Aug 6, 2025
+ *      Author: AlperKaan
+ */
+
+#ifndef INC_RS485_H_
+#define INC_RS485_H_
+
+#include "stm32f4xx_hal.h"
+
+void RS485_init();
+void RS485_send();
+void RS485_receive();
+
+#endif /* INC_RS485_H_ */
