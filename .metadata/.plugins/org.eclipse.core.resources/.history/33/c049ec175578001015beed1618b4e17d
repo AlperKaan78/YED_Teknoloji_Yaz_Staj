@@ -1,0 +1,67 @@
+/*
+ * RS485.h
+ *
+ *  Created on: Aug 6, 2025
+ *      Author: AlperKaan
+ */
+
+#ifndef INC_RS485_H_
+#define INC_RS485_H_
+
+#include "stm32f4xx_hal.h"
+#include "stdbool.h"
+#include "stdint.h"
+
+extern UART_HandleTypeDef huart2;
+
+#define RS485_UART huart2
+// Function codes
+#define MODBUS_READ_HOLDING_REGISTERS 0x03
+#define MODBUS_WRITE_SINGLE_REGISTER  0x06
+// Limits
+#define MODBUS_MAX_FRAME       256
+#define MODBUS_MAX_REGISTERS   64
+
+// Register table
+extern uint16_t ModbusRegisters[MODBUS_MAX_REGISTERS];
+
+
+typedef enum {
+    RS485_OK = 0,
+    RS485_ERROR,
+    RS485_TIMEOUT,
+    RS485_BUSY
+} RS485_Status_t;
+
+typedef struct {
+    uint32_t baud_rate;
+    uint32_t timeout_ms;
+    uint16_t buffer_size;
+} RS485_Config_t;
+
+RS485_Status_t RS485_Init(void);
+RS485_Status_t RS485_SelfTest(void);
+RS485_Status_t RS485_Transmit(uint8_t *data, uint16_t size, uint32_t timeout);
+RS485_Status_t RS485_TransmitWithAddress(uint8_t target_address, uint8_t *data, uint16_t size, uint32_t timeout);
+RS485_Status_t RS485_TransmitWithChecksum(uint8_t *data, uint16_t size, uint32_t timeout);
+RS485_Status_t RS485_Receive(uint8_t *buffer, uint16_t size, uint32_t timeout);
+RS485_Status_t RS485_ReceiveWithAddressCheck(uint8_t *buffer, uint16_t size, uint32_t timeout);
+uint8_t RS485_CalculateChecksum(uint8_t *data, uint16_t length);
+bool RS485_VerifyChecksum(uint8_t *data, uint16_t length);
+RS485_Status_t RS485_TransmitReceive(uint8_t *tx_data, uint16_t tx_size,
+                                     uint8_t *rx_buffer, uint16_t rx_size,
+                                     uint32_t timeout);
+RS485_Status_t RS485_TransmitReceiveWithChecksum(uint8_t *tx_data, uint16_t tx_size,
+                                     uint8_t *rx_buffer, uint16_t rx_size,
+                                     uint32_t timeout);
+RS485_Status_t RS485_SendToDevice(uint8_t device_id, uint8_t *data,
+                                  uint16_t size, uint32_t timeout);
+RS485_Status_t RS485_ClearErrors(void);
+RS485_Status_t RS485_SetDeviceAddress(uint8_t address);
+// Modbus functions
+void Modbus_Poll(void);
+void Modbus_ProcessRequest(uint8_t *frame, uint16_t length);
+uint16_t Modbus_CRC16(const uint8_t *data, uint16_t length);
+void Modbus_SendException(uint8_t function, uint8_t exceptionCode);
+
+#endif /* INC_RS485_H_ */

@@ -1,5 +1,8 @@
-../Core/Src/main.c:66:5:main	1
-../Core/Src/main.c:111:6:SystemClock_Config	3
-../Core/Src/main.c:153:13:MX_USART2_UART_Init	2
-../Core/Src/main.c:186:13:MX_GPIO_Init	1
-../Core/Src/main.c:208:6:Error_Handler	1
+../Core/Src/main.c:42:5:main	8
+../Core/Src/main.c:122:6:SystemClock_Config	3
+../Core/Src/main.c:159:13:MX_USART2_UART_Init	2
+../Core/Src/main.c:175:13:MX_GPIO_Init	1
+../Core/Src/main.c:196:13:InitializeModbusRegisters	2
+../Core/Src/main.c:221:13:HandleSystemError	1
+../Core/Src/main.c:242:6:Error_Handler	3
+../Core/Src/main.c:258:6:HAL_UART_ErrorCallback	2

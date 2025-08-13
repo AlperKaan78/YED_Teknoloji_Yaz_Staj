@@ -60,8 +60,8 @@ all: main-build
 main-build: RS485_Proje.elf secondary-outputs
 
 # Tool invocations
-RS485_Proje.elf RS485_Proje.map: $(OBJS) $(USER_OBJS) D:\workspace\.metadata\RS485_Proje\STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "RS485_Proje.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"D:\workspace\.metadata\RS485_Proje\STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="RS485_Proje.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+RS485_Proje.elf RS485_Proje.map: $(OBJS) $(USER_OBJS) C:\Users\HP\Desktop\YED_Teknoloji_Yaz_Staj\.metadata\RS485_Proje\STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "RS485_Proje.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"C:\Users\HP\Desktop\YED_Teknoloji_Yaz_Staj\.metadata\RS485_Proje\STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="RS485_Proje.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

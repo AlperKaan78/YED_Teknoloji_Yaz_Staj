@@ -1,5 +1,8 @@
-../Core/Src/main.c:66:5:main	8	static
-../Core/Src/main.c:111:6:SystemClock_Config	88	static
-../Core/Src/main.c:153:13:MX_USART2_UART_Init	8	static
-../Core/Src/main.c:186:13:MX_GPIO_Init	16	static
-../Core/Src/main.c:208:6:Error_Handler	4	static,ignoring_inline_asm
+../Core/Src/main.c:42:5:main	8	static
+../Core/Src/main.c:122:6:SystemClock_Config	88	static
+../Core/Src/main.c:159:13:MX_USART2_UART_Init	8	static
+../Core/Src/main.c:175:13:MX_GPIO_Init	40	static
+../Core/Src/main.c:196:13:InitializeModbusRegisters	16	static
+../Core/Src/main.c:221:13:HandleSystemError	16	static
+../Core/Src/main.c:242:6:Error_Handler	16	static,ignoring_inline_asm
+../Core/Src/main.c:258:6:HAL_UART_ErrorCallback	16	static
