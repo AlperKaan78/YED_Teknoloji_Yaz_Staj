@@ -36,7 +36,7 @@ RS485_Status_t RS485_Init(void)
  *
  * @date: 06.08.2025
  *
- * @description: 1 bytelık bir veri gönderip doğru RS485'in doğru bir şekilde
+ * @description: 1 bytelık bir veri gönderip RS485'in doğru bir şekilde
  * 			     çalışıp çalışmadığına bakılır.
  * */
 
@@ -72,7 +72,13 @@ RS485_Status_t RS485_Transmit(uint8_t *data, uint16_t size, uint32_t timeout)
     if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
         return RS485_BUSY;
 
+    RS485_EnableTransmit();
+
     HAL_StatusTypeDef hal_status = HAL_UART_Transmit(&RS485_UART, data, size, timeout);
+
+    while(!__HAL_UART_GET_FLAG(&RS485_UART, UART_FLAG_TC));
+
+    RS485_EnableReceive();
 
     switch (hal_status) {
         case HAL_OK:
@@ -153,6 +159,7 @@ RS485_Status_t RS485_TransmitWithRetry(uint8_t *data, uint16_t size,
 
     	if(retry_count > max_retries)
     		return status;
+
     	HAL_Delay(10);
 
     	RS485_ClearErrors();
@@ -236,6 +243,8 @@ RS485_Status_t RS485_Receive(uint8_t *buffer, uint16_t size, uint32_t timeout)
 
 	if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
 	        return RS485_BUSY;
+
+	RS485_EnableReceive();
 
     HAL_StatusTypeDef hal_status = HAL_UART_Receive(&RS485_UART, buffer, size, timeout);
 
@@ -401,7 +410,7 @@ RS485_Status_t RS485_TransmitWithAddress(uint8_t target_address, uint8_t *data, 
 {
 	if(data == NULL || size == 0)
 		return RS485_ERROR;
-	if(target_address > 247 || target_address < 0)
+	if(target_address > 247)
 		return RS485_ERROR;
 
 	uint8_t txBuffer[size + 1];
@@ -447,7 +456,7 @@ RS485_Status_t RS485_ReceiveWithAddressCheck(uint8_t *buffer, uint16_t size, uin
 
     if (hal_status == HAL_OK)
     {
-        if (buffer[0] == myDeviceAddress || buffer[0] == 0)
+        if (buffer[0] == myDeviceAddress || buffer[0] == RS485_BROADCAST_ADDRESS)
         {
             return RS485_OK;
         }
@@ -466,6 +475,39 @@ RS485_Status_t RS485_ReceiveWithAddressCheck(uint8_t *buffer, uint16_t size, uin
     }
 }
 
+/*
+ * @author: Alper Kaan Güler
+ *
+ * @date: 08.08.2025
+ *
+ * @description: RTS için ayarlanmış olan GPIO pinini Transmit işlemi için enable eder.
+ *
+ * @param buffer: void
+ *
+ * @return: void
+ */
+
+static void RS485_EnableTransmit(void)
+{
+    HAL_GPIO_WritePin(RS485_RTS_GPIO_Port, RS485_RTS_Pin, GPIO_PIN_SET);
+}
+
+/*
+ * @author: Alper Kaan Güler
+ *
+ * @date: 08.08.2025
+ *
+ * @description: RTS için ayarlanmış olan GPIO pinini Receive işlemi için enable eder.
+ *
+ * @param buffer: void
+ *
+ * @return: void
+ */
+
+static void RS485_EnableReceive(void)
+{
+    HAL_GPIO_WritePin(RS485_RTS_GPIO_Port, RS485_RTS_Pin, GPIO_PIN_RESET);
+}
 
 
 

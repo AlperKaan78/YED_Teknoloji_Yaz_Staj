@@ -20,6 +20,11 @@
 		<item key="caseSensitive" value="false"/>
 		<item key="searchFlags" value="227191"/>
 		<list key="previousPatterns">
+			<item value="GPIO_PIN_RESET"/>
+			<item value="GPIO_PIN_SET"/>
+			<item value="uart"/>
+			<item value="HAL_RS485Ex_Init"/>
+			<item value="USART_SendData"/>
 			<item value="RTS"/>
 			<item value="HAL_USART"/>
 			<item value="UART_HandleTypeDef"/>
