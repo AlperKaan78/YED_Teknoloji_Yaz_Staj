@@ -36,6 +36,13 @@ extern UART_HandleTypeDef huart2;
 #define RS485_FRAME_TIMEOUT_MS  100
 #define RS485_INTER_CHAR_TIMEOUT_MS 10  // kept for compatibility; actual end-of-frame uses computed T3.5
 
+
+#define RS485_DE_GPIO_PORT   GPIOD
+#define RS485_DE_PIN         GPIO_PIN_4
+#define RS485_TX_ENABLE()    HAL_GPIO_WritePin(RS485_DE_GPIO_PORT, RS485_DE_PIN, GPIO_PIN_SET)
+#define RS485_RX_ENABLE()    HAL_GPIO_WritePin(RS485_DE_GPIO_PORT, RS485_DE_PIN, GPIO_PIN_RESET)
+
+
 // Modbus registers table
 extern uint16_t ModbusRegisters[MODBUS_MAX_REGISTERS];
 
