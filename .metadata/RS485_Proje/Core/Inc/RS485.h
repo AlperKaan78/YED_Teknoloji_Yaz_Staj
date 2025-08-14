@@ -34,7 +34,7 @@ extern UART_HandleTypeDef huart2;
 #define MODBUS_MAX_REGISTERS    64
 #define RS485_MAX_BUFFER        256
 #define RS485_FRAME_TIMEOUT_MS  100
-#define RS485_INTER_CHAR_TIMEOUT_MS 10
+#define RS485_INTER_CHAR_TIMEOUT_MS 10  // kept for compatibility; actual end-of-frame uses computed T3.5
 
 // Modbus registers table
 extern uint16_t ModbusRegisters[MODBUS_MAX_REGISTERS];

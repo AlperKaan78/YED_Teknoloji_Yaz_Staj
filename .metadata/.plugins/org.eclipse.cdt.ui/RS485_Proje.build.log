@@ -1,22 +1,10 @@
-17:52:12 **** Incremental Build of configuration Debug for project RS485_Proje ****
+09:49:26 **** Incremental Build of configuration Debug for project RS485_Proje ****
 make -j8 all 
-arm-none-eabi-gcc "../Core/Src/RS485.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F407xx -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/RS485.d" -MT"Core/Src/RS485.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/RS485.o"
-arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F407xx -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
-../Core/Src/RS485.c: In function 'RS485_Receive':
-../Core/Src/RS485.c:169:22: warning: unused variable 'byte_time' [-Wunused-variable]
-  169 |             uint32_t byte_time = HAL_GetTick();
-      |                      ^~~~~~~~~
-arm-none-eabi-gcc -o "RS485_Proje.elf" @"objects.list"   -mcpu=cortex-m4 -T"C:\Users\HP\Desktop\YED_Teknoloji_Yaz_Staj\.metadata\RS485_Proje\STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="RS485_Proje.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
-Finished building target: RS485_Proje.elf
- 
 arm-none-eabi-size  RS485_Proje.elf 
-arm-none-eabi-objdump -h -S RS485_Proje.elf  > "RS485_Proje.list"
    text	   data	    bss	    dec	    hex	filename
-  15636	     16	   2312	  17964	   462c	RS485_Proje.elf
+  15744	     16	   2312	  18072	   4698	RS485_Proje.elf
 Finished building: default.size.stdout
  
-Finished building: RS485_Proje.list
- 
 
-17:52:14 Build Finished. 0 errors, 1 warnings. (took 2s.116ms)
+09:49:26 Build Finished. 0 errors, 0 warnings. (took 268ms)
 
