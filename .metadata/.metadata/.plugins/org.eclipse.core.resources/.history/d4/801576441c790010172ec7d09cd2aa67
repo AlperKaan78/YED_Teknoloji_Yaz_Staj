@@ -1,0 +1,87 @@
+/*
+ * MODBUS.c
+ *
+ *  Created on: Aug 13, 2025
+ *      Author: AlperKaan
+ */
+
+
+#include "MODBUS.h"
+
+extern uint8_t rx_buffer[256];
+
+ModbusFrame_t ModbusFrame;
+
+uint16_t MODBUS_RTU_CalculateCRC16(const uint8_t *data, int length)
+{
+	uint16_t crc = 0xFFFF;
+
+	for(int pos = 0; pos < length; pos++)
+	{
+		crc ^= (uint16_t)data[pos];
+
+		for(int i = 8; i > 0; i--)
+		{
+			crc >>= 1;
+			if(crc & 0x0001 != 0)
+				crc ^= 0xA001;
+		}
+	}
+	return crc;
+}
+
+void MODBUS_RTU_SendFrame(uint8_t address, uint8_t functionCode, uint8_t *data,  uint16_t length)
+{
+	uint16_t crc;
+	uint8_t dataFrame[MODBUS_RTU_DATAFRAME_LENGTH];
+
+	crc = MODBUS_RTU_CalculateCRC(data, length);
+
+	dataFrame[0] = address;
+	dataFrame[1] = functionCode;
+	memcpy(&dataFrame[2], data, lenght);
+	dataFrame[lenght + 2] = crc & 0xFF;
+	dataFrame[length + 3] = (crc>>8) & 0xFF;
+	RS485_Transmit(dataFrame, length, MODBUS_RTU_TIMEOUT_VALUE);
+}
+
+MODBUS_Status_t MODBUS_RTU_ReceiveFrame(uint32_t timeout)
+{
+	uint16_t len;
+
+	RS485_Status_t status = RS485_Receive(rx_buffer, RS485_RX_BUFFER_SIZE, timeout);
+
+    switch (status)
+    {
+        case RS485_OK:
+            len = RS485_GetReceivedLength();
+            break;
+        case RS485_TIMEOUT:
+            return MODBUS_TIMEOUT;
+        default:
+            return MODBUS_ERROR; // Hata
+    }
+
+    if(len < 4)
+    	return MODBUS_FRAME_ERROR;
+
+    uint16_t calculatedCRC = MODBUS_RTU_CalculateCRC16(rx_buffer, len - 2);
+    uint16_t receivedCRC   = rx_buffer[len - 2] | (rx_buffer[len - 1] << 8);
+
+    if (calculatedCRC != receivedCRC)
+    	return MODBUS_CRC_ERROR;
+
+    ModbusFrame.address = rx_buffer[0];
+    ModbusFrame.functionCode = rx_buffer[1];
+    ModbusFrame.data_length = len - 4; // 1 byte address, 1 byte functionCode, 1 byte CRC low , 1 byte CRC high
+    memcpy(ModbusFrame, &rx_buffer[2], ModbusFrame.data_length);
+
+
+
+}
+
+
+
+
+
+

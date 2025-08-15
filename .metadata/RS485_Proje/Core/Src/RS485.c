@@ -8,8 +8,43 @@
 
 #include "RS485.h"
 
-static uint8_t rx_buffer[256];
+uint8_t rx_buffer[256];
 uint8_t myDeviceAddress = 0;
+volatile uint16_t RS485_ReceivedLength = 0;
+
+/*
+ * @author: Alper Kaan Güler
+ *
+ * @date: 08.08.2025
+ *
+ * @description: RTS için ayarlanmış olan GPIO pinini Transmit işlemi için enable eder.
+ *
+ * @param buffer: void
+ *
+ * @return: void
+ */
+
+static void RS485_EnableTransmit(void)
+{
+    HAL_GPIO_WritePin(RS485_RTS_GPIO_Port, RS485_RTS_Pin, GPIO_PIN_SET);
+}
+
+/*
+ * @author: Alper Kaan Güler
+ *
+ * @date: 08.08.2025
+ *
+ * @description: RTS için ayarlanmış olan GPIO pinini Receive işlemi için enable eder.
+ *
+ * @param buffer: void
+ *
+ * @return: void
+ */
+
+static void RS485_EnableReceive(void)
+{
+    HAL_GPIO_WritePin(RS485_RTS_GPIO_Port, RS485_RTS_Pin, GPIO_PIN_RESET);
+}
 
 /*
  * @author: Alper Kaan Güler
@@ -24,6 +59,8 @@ RS485_Status_t RS485_Init(void)
 {
     if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
         return RS485_ERROR;
+
+    RS485_EnableReceive();
 
     HAL_UART_Receive_IT(&RS485_UART, rx_buffer, 1);
 
@@ -241,6 +278,7 @@ RS485_Status_t RS485_Receive(uint8_t *buffer, uint16_t size, uint32_t timeout)
 	if (buffer == NULL || size == 0)
 	    return RS485_ERROR;
 
+
 	if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
 	        return RS485_BUSY;
 
@@ -250,13 +288,48 @@ RS485_Status_t RS485_Receive(uint8_t *buffer, uint16_t size, uint32_t timeout)
 
     switch (hal_status) {
         case HAL_OK:
+        	RS485_ReceivedLength = size;
             return RS485_OK;
         case HAL_TIMEOUT:
+        	RS485_ReceivedLength = 0;
             return RS485_TIMEOUT;
         default:
+        	RS485_ReceivedLength = 0;
             return RS485_ERROR;
     }
 }
+
+uint16_t RS485_GetReceivedLength()
+{
+	return RS485_ReceivedLength;
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+    if (huart->Instance == RS485_UART.Instance)
+    {
+    	MODBUS_RTU_ReceiveFrame_IT_Handler();
+
+        RS485_Receive_IT(rx_buffer, RS485_RX_BUFFER_SIZE);
+    }
+}
+
+RS485_Status_t RS485_Receive_IT(uint8_t *buffer, uint16_t size)
+{
+    if (buffer == NULL || size == 0)
+        return RS485_ERROR;
+
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_BUSY;
+
+    RS485_EnableReceive();
+
+    if (HAL_UART_Receive_IT(&RS485_UART, buffer, size) == HAL_OK)
+        return RS485_OK;
+    else
+        return RS485_ERROR;
+}
+
 
 /*
  * @author: Alper Kaan Güler
@@ -475,39 +548,6 @@ RS485_Status_t RS485_ReceiveWithAddressCheck(uint8_t *buffer, uint16_t size, uin
     }
 }
 
-/*
- * @author: Alper Kaan Güler
- *
- * @date: 08.08.2025
- *
- * @description: RTS için ayarlanmış olan GPIO pinini Transmit işlemi için enable eder.
- *
- * @param buffer: void
- *
- * @return: void
- */
-
-static void RS485_EnableTransmit(void)
-{
-    HAL_GPIO_WritePin(RS485_RTS_GPIO_Port, RS485_RTS_Pin, GPIO_PIN_SET);
-}
-
-/*
- * @author: Alper Kaan Güler
- *
- * @date: 08.08.2025
- *
- * @description: RTS için ayarlanmış olan GPIO pinini Receive işlemi için enable eder.
- *
- * @param buffer: void
- *
- * @return: void
- */
-
-static void RS485_EnableReceive(void)
-{
-    HAL_GPIO_WritePin(RS485_RTS_GPIO_Port, RS485_RTS_Pin, GPIO_PIN_RESET);
-}
 
 
 

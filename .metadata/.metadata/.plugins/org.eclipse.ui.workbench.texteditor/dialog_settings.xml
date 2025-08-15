@@ -3,6 +3,11 @@
 	<item key="hasShownOverlayPopupBefore" value="true"/>
 	<item key="replaceBarOpen" value="false"/>
 	<list key="searchhistory">
+		<item value="RS485_RX_BUFFER"/>
+		<item value="address"/>
+		<item value="target_address"/>
+		<item value="transmitwitif(target_address &gt; 247 || target_address &lt; 0) "/>
+		<item value="transmitwit"/>
 		<item value="baud"/>
 		<item value="DC_DC_Output_Set_"/>
 	</list>

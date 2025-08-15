@@ -1,0 +1,49 @@
+/*
+ * MODBUS.c
+ *
+ *  Created on: Aug 13, 2025
+ *      Author: AlperKaan
+ */
+
+
+#include "MODBUS.h"
+
+
+uint16_t MODBUS_RTU_CalculateCRC16(const uint8_t *data, int length)
+{
+	uint16_t crc = 0xFFFF;
+
+	for(int pos = 0; pos < length; pos++)
+	{
+		crc ^= (uint16_t)data[pos];
+
+		for(int i = 8; i > 0; i--)
+		{
+			crc >>= 1;
+			if(crc & 0x0001 != 0)
+				crc ^= 0xA001;
+		}
+	}
+	return crc;
+}
+
+void MODBUS_RTU_SendFrame(uint8_t address, uint8_t functionCode, uint8_t *data,  uint16_t length)
+{
+	uint16_t crc;
+	uint8_t dataFrame[MODBUS_RTU_DATAFRAME_LENGTH];
+
+	crc = MODBUS_RTU_CalculateCRC(data, length);
+
+	dataFrame[0] = address;
+	dataFrame[1] = functionCode;
+	memcpy(&dataFrame[2], data, lenght);
+	dataFrame[lenght + 2] = crc & 0xFF;
+	dataFrame[length + 3] = (crc>>8) & 0xFF;
+	RS485_Transmit(dataFrame, length, MODBUS_RTU_TIMEOUT_VALUE);
+}
+
+
+
+
+
+

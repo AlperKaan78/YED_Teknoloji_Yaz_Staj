@@ -46,8 +46,6 @@ extern "C" {
 
 /* Exported macro ------------------------------------------------------------*/
 /* USER CODE BEGIN EM */
-#define RS485_RTS_Pin  		GPIO_PIN_4
-#define RS485_RTS_GPIO_Port GPIOD
 /* USER CODE END EM */
 
 /* Exported functions prototypes ---------------------------------------------*/

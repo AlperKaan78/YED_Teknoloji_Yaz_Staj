@@ -1,0 +1,48 @@
+/*
+ * MODBUS_Functions.c
+ *
+ *  Created on: Aug 14, 2025
+ *      Author: AlperKaan
+ */
+#include "MODBUS_Functions.h"
+
+uint16_t holdingRegisters[HOLDING_REGISTERS_SIZE];
+
+void MODBUS_ReadCoils(ModbusFrame_t *frame);
+void MODBUS_ReadDiscreteInputs(ModbusFrame_t *frame);
+void MODBUS_ReadHoldingRegisters(ModbusFrame_t *frame)
+{
+    uint16_t startAddress = (frame->data[0] << 8) | frame->data[1];
+    uint16_t quantity = (frame->data[2] << 8) | frame->data[3];
+    uint8_t responseData[256];
+    uint8_t byteCount;
+
+    if (quantity == 0 || quantity > 125) {
+        MODBUS_HandleException(frame, MODBUS_EX_ILLEGAL_DATA_VALUE);
+        return;
+    }
+
+    if (startAddr + quantity > HOLDING_REGISTERS_SIZE) {
+        MODBUS_HandleException(frame, MODBUS_EX_ILLEGAL_DATA_ADDRESS);
+        return;
+    }
+
+    byteCount = quantity * 2;
+    responseData[0] = byteCount;
+
+    for (uint16_t i = 0; i < quantity; i++) {
+        uint16_t regValue = holdingRegisters[startAddr + i];
+        responseData[1 + i * 2] = (regValue >> 8) & 0xFF;
+        responseData[2 + i * 2] = regValue & 0xFF;
+    }
+
+    MODBUS_RTU_SendFrame(frame->address, MODBUS_FC_READ_HOLDING_REGISTERS, responseData, byteCount + 1);
+}
+
+void MODBUS_ReadInputRegisters(ModbusFrame_t *frame);
+void MODBUS_WriteSingleCoil(ModbusFrame_t *frame);
+void MODBUS_WriteSingleRegister(ModbusFrame_t *frame);
+void MODBUS_WriteMultipleCoils(ModbusFrame_t *frame);
+void MODBUS_WriteMultipleRegisters(ModbusFrame_t *frame);
+void MODBUS_Exception(ModbusFrame_t *frame, uint8_t exceptionCode);
+

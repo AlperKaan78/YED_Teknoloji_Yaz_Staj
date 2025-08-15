@@ -1,0 +1,9 @@
+../Core/Src/MODBUS_Functions.c:13:6:MODBUS_ReadCoils	8
+../Core/Src/MODBUS_Functions.c:45:6:MODBUS_ReadDiscreteInputs	1
+../Core/Src/MODBUS_Functions.c:49:6:MODBUS_ReadHoldingRegisters	5
+../Core/Src/MODBUS_Functions.c:78:6:MODBUS_ReadInputRegisters	5
+../Core/Src/MODBUS_Functions.c:106:6:MODBUS_WriteSingleCoil	1
+../Core/Src/MODBUS_Functions.c:110:6:MODBUS_WriteSingleRegister	1
+../Core/Src/MODBUS_Functions.c:114:6:MODBUS_WriteMultipleCoils	1
+../Core/Src/MODBUS_Functions.c:118:6:MODBUS_WriteMultipleRegisters	1
+../Core/Src/MODBUS_Functions.c:122:6:MODBUS_Exception	1

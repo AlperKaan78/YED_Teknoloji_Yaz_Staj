@@ -1,0 +1,5 @@
+../Core/Src/MODBUS.c:15:10:MODBUS_RTU_CalculateCRC16	4
+../Core/Src/MODBUS.c:33:6:MODBUS_RTU_SendFrame	1
+../Core/Src/MODBUS.c:48:17:MODBUS_RTU_ReceiveFrame	5
+../Core/Src/MODBUS.c:82:6:MODBUS_RTU_ReceiveFrame_IT_Handler	3
+../Core/Src/MODBUS.c:101:6:MODBUS_HandleFrame	9
