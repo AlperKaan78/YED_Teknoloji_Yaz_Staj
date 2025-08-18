@@ -2,8 +2,8 @@
 ../Core/Src/MODBUS_Functions.c:45:6:MODBUS_ReadDiscreteInputs	16	static
 ../Core/Src/MODBUS_Functions.c:49:6:MODBUS_ReadHoldingRegisters	288	static
 ../Core/Src/MODBUS_Functions.c:78:6:MODBUS_ReadInputRegisters	288	static
-../Core/Src/MODBUS_Functions.c:106:6:MODBUS_WriteSingleCoil	16	static
-../Core/Src/MODBUS_Functions.c:110:6:MODBUS_WriteSingleRegister	16	static
-../Core/Src/MODBUS_Functions.c:114:6:MODBUS_WriteMultipleCoils	16	static
-../Core/Src/MODBUS_Functions.c:118:6:MODBUS_WriteMultipleRegisters	16	static
-../Core/Src/MODBUS_Functions.c:122:6:MODBUS_Exception	24	static
+../Core/Src/MODBUS_Functions.c:106:6:MODBUS_WriteSingleCoil	24	static
+../Core/Src/MODBUS_Functions.c:134:6:MODBUS_WriteSingleRegister	24	static
+../Core/Src/MODBUS_Functions.c:150:6:MODBUS_WriteMultipleCoils	288	static
+../Core/Src/MODBUS_Functions.c:184:6:MODBUS_WriteMultipleRegisters	288	static
+../Core/Src/MODBUS_Functions.c:215:6:MODBUS_Exception	24	static

@@ -12,7 +12,7 @@
 #include <string.h>
 #include "RS485.h"
 #include "MODBUS_Functions.h"
-// Forward declaration to avoid circular include
+
 struct RS485_Status_t;
 
 typedef enum {
