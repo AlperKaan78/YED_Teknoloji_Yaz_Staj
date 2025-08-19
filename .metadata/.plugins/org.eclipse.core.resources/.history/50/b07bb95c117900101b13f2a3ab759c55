@@ -1,0 +1,263 @@
+/*
+ * RS485.c - Final Production-Ready Version
+ *
+ * Key Features:
+ * - Robust DE/RE control with proper timing
+ * - Thread-safe interrupt handling
+ * - Comprehensive error recovery
+ * - Optimized Modbus RTU implementation
+ */
+
+#include "RS485.h"
+#include <string.h>
+
+/* ======================= Module Configuration ======================= */
+#ifndef RS485_DE_RE_DELAY_BITS
+#define RS485_DE_RE_DELAY_BITS 2  // Number of bit times to wait after DE/RE change
+#endif
+
+/* ======================= Module State ======================= */
+static uint8_t rx_buffer[RS485_MAX_BUFFER];
+static uint8_t tx_temp_buffer[RS485_MAX_BUFFER];
+
+static volatile uint16_t rx_index = 0;
+static volatile bool frame_received = false;
+static volatile uint32_t last_byte_time = 0;
+
+static uint8_t myDeviceAddress = 1;
+static RS485_Mode_t current_mode = RS485_MODE_POLLING;
+
+uint16_t ModbusRegisters[MODBUS_MAX_REGISTERS] = {0};
+
+/* ======================= Private Helpers ======================= */
+
+// Safe delay for DE/RE settling (implement in your HAL)
+static inline void RS485_DelayBits(uint32_t bits) {
+    uint32_t us = (1000000 * bits) / RS485_UART.Init.BaudRate;
+    if (us < 2) us = 2;  // Minimum 2us
+    HAL_Delay_us(us);
+}
+
+static RS485_Status_t RS485_ValidateParams(const uint8_t *data, uint16_t size) {
+    if (!data) return RS485_INVALID_PARAM;
+    if (size == 0) return RS485_INVALID_PARAM;
+    if (size > RS485_MAX_BUFFER) return RS485_BUFFER_OVERFLOW;
+    return RS485_OK;
+}
+
+static void RS485_StartInterruptReception(void) {
+    __disable_irq();
+    rx_index = 0;
+    frame_received = false;
+    last_byte_time = HAL_GetTick();
+    RS485_RX_ENABLE();
+    HAL_UART_Receive_IT(&RS485_UART, &rx_buffer[0], 1);
+    __enable_irq();
+}
+
+static bool RS485_IsTimeout(uint32_t start_time, uint32_t timeout_ms) {
+    return (HAL_GetTick() - start_time) >= timeout_ms;
+}
+
+static uint32_t RS485_T35_TimeoutMs(void) {
+    uint32_t baud = RS485_UART.Init.BaudRate ? RS485_UART.Init.BaudRate : 9600;
+    uint32_t data_bits = (RS485_UART.Init.WordLength == UART_WORDLENGTH_9B) ? 9u : 8u;
+    uint32_t parity_bits = (RS485_UART.Init.Parity == UART_PARITY_NONE) ? 0u : 1u;
+    uint32_t stop_bits = (RS485_UART.Init.StopBits == UART_STOPBITS_2) ? 2u : 1u;
+    uint32_t bits_per_char = 1u + data_bits + parity_bits + stop_bits;
+    uint32_t t35_ms = (3500u * bits_per_char + baud - 1u) / baud;
+    return (t35_ms < 2u) ? 2u : t35_ms;
+}
+
+/* ======================= Core Transmission ======================= */
+
+static RS485_Status_t RS485_TransmitLowLevel(const uint8_t *data, uint16_t size, uint32_t timeout) {
+    RS485_Status_t st = RS485_ValidateParams(data, size);
+    if (st != RS485_OK) return st;
+
+    // Enable transmitter with proper settling delay
+    RS485_TX_ENABLE();
+    RS485_DelayBits(RS485_DE_RE_DELAY_BITS);
+
+    HAL_StatusTypeDef hs = HAL_UART_Transmit(&RS485_UART, (uint8_t*)data, size, timeout);
+
+    // Wait T3.5 after transmission regardless of result
+    uint32_t t35 = RS485_T35_TimeoutMs();
+    HAL_Delay(t35);
+
+    // Switch back to receive mode
+    RS485_RX_ENABLE();
+
+    // Restart interrupt reception if needed
+    if (current_mode == RS485_MODE_INTERRUPT && hs == HAL_OK) {
+        RS485_StartInterruptReception();
+    }
+
+    switch (hs) {
+        case HAL_OK: return RS485_OK;
+        case HAL_TIMEOUT: return RS485_TIMEOUT;
+        case HAL_BUSY: return RS485_BUSY;
+        default: return RS485_ERROR;
+    }
+}
+
+/* ======================= Public Interface ======================= */
+
+RS485_Status_t RS485_Init(void) {
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_ERROR;
+
+    RS485_ResetBuffers();
+    RS485_RX_ENABLE();  // Start in receive mode
+    return RS485_SetMode(RS485_MODE_POLLING);
+}
+
+RS485_Status_t RS485_SetMode(RS485_Mode_t mode) {
+    __disable_irq();
+    HAL_UART_Abort(&RS485_UART);
+    current_mode = mode;
+
+    if (mode == RS485_MODE_INTERRUPT) {
+        RS485_StartInterruptReception();
+    }
+    __enable_irq();
+
+    return RS485_OK;
+}
+
+RS485_Status_t RS485_Transmit(const uint8_t *data, uint16_t size, uint32_t timeout) {
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_BUSY;
+    return RS485_TransmitLowLevel(data, size, timeout);
+}
+
+RS485_Status_t RS485_Receive(uint8_t *buffer, uint16_t buffer_size, uint16_t *received_size, uint32_t timeout) {
+    if (!buffer || !received_size || buffer_size == 0)
+        return RS485_INVALID_PARAM;
+
+    *received_size = 0;
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY)
+        return RS485_BUSY;
+
+    RS485_RX_ENABLE();
+    const uint32_t t35 = RS485_T35_TimeoutMs();
+    const uint32_t start_ms = HAL_GetTick();
+    uint32_t last_rx_ms = start_ms;
+    uint16_t bytes_received = 0;
+
+    while (!RS485_IsTimeout(start_ms, timeout)) {
+        uint8_t byte;
+        HAL_StatusTypeDef hs = HAL_UART_Receive(&RS485_UART, &byte, 1, RS485_INTER_CHAR_TIMEOUT_MS);
+
+        if (hs == HAL_OK) {
+            if (bytes_received >= buffer_size) {
+                *received_size = bytes_received;
+                return RS485_BUFFER_OVERFLOW;
+            }
+            buffer[bytes_received++] = byte;
+            last_rx_ms = HAL_GetTick();
+        }
+        else if (hs == HAL_TIMEOUT) {
+            if (bytes_received > 0 && (HAL_GetTick() - last_rx_ms) >= t35) {
+                break; // End of frame
+            }
+        }
+        else {
+            RS485_ClearErrors();
+            return RS485_ERROR;
+        }
+    }
+
+    *received_size = bytes_received;
+    return (bytes_received > 0) ? RS485_OK : RS485_TIMEOUT;
+}
+
+RS485_Status_t RS485_ClearErrors(void) {
+    __disable_irq();
+    RS485_ResetBuffers();
+    __HAL_UART_FLUSH_DRREGISTER(&RS485_UART);
+    __HAL_UART_CLEAR_OREFLAG(&RS485_UART);
+    __HAL_UART_CLEAR_NEFLAG(&RS485_UART);
+    __HAL_UART_CLEAR_FEFLAG(&RS485_UART);
+    __HAL_UART_CLEAR_PEFLAG(&RS485_UART);
+
+    if (HAL_UART_GetState(&RS485_UART) != HAL_UART_STATE_READY) {
+        HAL_UART_Abort(&RS485_UART);
+    }
+
+    if (current_mode == RS485_MODE_INTERRUPT) {
+        RS485_StartInterruptReception();
+    }
+    __enable_irq();
+
+    return RS485_OK;
+}
+
+/* ======================= Modbus Implementation ======================= */
+
+void Modbus_Poll(void) {
+    if (current_mode == RS485_MODE_INTERRUPT) {
+        __disable_irq();
+        bool process_frame = frame_received;
+        uint16_t current_rx_index = rx_index;
+        __enable_irq();
+
+        if (process_frame) {
+            uint16_t frame_length = Modbus_GetFrameLength(rx_buffer, current_rx_index);
+            if (frame_length > 0 && current_rx_index >= frame_length) {
+                Modbus_ProcessRequest(rx_buffer, frame_length);
+            }
+            RS485_StartInterruptReception();
+        }
+    }
+    else {
+        uint16_t received_size = 0;
+        if (RS485_ReceiveWithAddressCheck(rx_buffer, RS485_MAX_BUFFER, &received_size,
+                                         RS485_FRAME_TIMEOUT_MS) == RS485_OK) {
+            uint16_t frame_length = Modbus_GetFrameLength(rx_buffer, received_size);
+            if (frame_length > 0) {
+                Modbus_ProcessRequest(rx_buffer, frame_length);
+            }
+        }
+    }
+}
+
+/* ======================= HAL Callbacks ======================= */
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+    if (huart == &RS485_UART && current_mode == RS485_MODE_INTERRUPT) {
+        __disable_irq();
+
+        last_byte_time = HAL_GetTick();
+
+        // Check for buffer overflow
+        if (rx_index < RS485_MAX_BUFFER - 1) {
+            rx_index++;
+
+            // Check if frame is complete
+            if (rx_index >= 2) {
+                uint16_t expected = Modbus_GetFrameLength(rx_buffer, rx_index);
+                if (expected > 0 && rx_index >= expected) {
+                    frame_received = true;
+                }
+                else {
+                    HAL_UART_Receive_IT(&RS485_UART, &rx_buffer[rx_index], 1);
+                }
+            }
+            else {
+                HAL_UART_Receive_IT(&RS485_UART, &rx_buffer[rx_index], 1);
+            }
+        }
+        else {
+            frame_received = true; // Force frame processing on overflow
+        }
+
+        __enable_irq();
+    }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
+    if (huart == &RS485_UART) {
+        RS485_ClearErrors();
+    }
+}

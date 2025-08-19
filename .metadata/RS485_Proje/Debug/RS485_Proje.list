@@ -29,9 +29,9 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   ALLOC
  12 .ARM.attributes 00000030  00000000  00000000  0000400c  2**0
                   CONTENTS, READONLY
- 13 .debug_info   00009555  00000000  00000000  0000403c  2**0
+ 13 .debug_info   00009556  00000000  00000000  0000403c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 14 .debug_abbrev 00001980  00000000  00000000  0000d591  2**0
+ 14 .debug_abbrev 00001980  00000000  00000000  0000d592  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  15 .debug_aranges 000007d0  00000000  00000000  0000ef18  2**3
                   CONTENTS, READONLY, DEBUGGING, OCTETS
@@ -39,11 +39,11 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  0001ffc9  00000000  00000000  0000fce0  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   000096c0  00000000  00000000  0002fca9  2**0
+ 18 .debug_line   000096c1  00000000  00000000  0002fca9  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    000c2abf  00000000  00000000  00039369  2**0
+ 19 .debug_str    000c2abf  00000000  00000000  0003936a  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  000fbe28  2**0
+ 20 .comment      00000043  00000000  00000000  000fbe29  2**0
                   CONTENTS, READONLY
  21 .debug_frame  00001f1c  00000000  00000000  000fbe6c  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
